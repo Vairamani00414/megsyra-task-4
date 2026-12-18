@@ -1,0 +1,77 @@
+HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T4: REST APIs, Loading, Errors & Real-Time Updates</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding: 20px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .topbar h1 { font-size: 21px; }
+    .muted { font-size: 13px; color: #64748b; }
+    .pill { background: #dbeafe; color: #1d4ed8; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill.green { background: #dcfce7; color: #15803d; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .card h3 { font-size: 16px; margin-bottom: 8px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid #e2e8f0; background: #f8fafc; padding: 11px 12px; border-radius: 10px; margin-top: 8px; flex-wrap: wrap; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .done { background: #dcfce7; color: #15803d; }
+    .pending { background: #fef3c7; color: #b45309; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn.sec { background: #475569; }
+    .btn.ok { background: #15803d; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1>T4: REST APIs, Loading, Errors & Real-Time Updates</h1>
+        <p class="muted">Main Output: API-connected mobile app</p>
+      </div>
+      <span class="pill green">26T-M2-AD • T4</span>
+    </header>
+    <div class="card">
+      <h3>Live REST API Client</h3>
+      <p class="muted">Connects to JSONPlaceholder REST API with loading & error/retry states.</p>
+      <div class="btn-row">
+        <button class="btn ok" onclick="t4Fetch(false)">Fetch Remote Tasks (GET)</button>
+        <button class="btn sec" onclick="t4Fetch(true)">Simulate 404 Error & Retry</button>
+      </div>
+      <div id="t4List" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <script>
+    window.t4Fetch = async (forceErr) => {
+      const box = document.getElementById("t4List");
+      box.innerHTML = `<p class="muted">Loading remote tasks...</p>`;
+      try {
+        const url = forceErr ? "https://jsonplaceholder.typicode.com/bad-404" : "https://jsonplaceholder.typicode.com/todos?_limit=4";
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+        const data = await res.json();
+        box.innerHTML = data.map(x => `
+          <div class="row">
+            <div><strong>#${x.id} ${x.title}</strong></div>
+            <span class="badge ${x.completed ? "done" : "pending"}">${x.completed ? "Done" : "Pending"}</span>
+          </div>
+        `).join("") + `<div style="margin-top:12px;"><span class="pill green">Output Verified: API-connected mobile app</span></div>`;
+      } catch (e) {
+        box.innerHTML = `
+          <div class="row" style="border-color:#fca5a5;background:#fef2f2;">
+            <div><strong style="color:#b91c1c;">Request Failed: ${e.message}</strong><div class="muted">Error state handled safely.</div></div>
+            <button class="btn sm" onclick="t4Fetch(false)">Retry</button>
+          </div>
+        `;
+      }
+    };
+    window.t4Fetch(false);
+  </script>
+</body>
+</html>
